@@ -133,6 +133,22 @@
   .lang button.on { background: var(--card); color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--line); }
   .newtab { margin-left: 12px; }
 </style>
+<!-- 访问统计（GoatCounter）：只记页面和按钮名称，不记玩家名字、存档内容和网址参数 -->
+<script>
+window.goatcounter = { no_onload: true, allow_frame: true, path: () => location.pathname };
+const gcWait = [];
+let gcReady = false;
+function gcStart() {
+  const g = window.goatcounter, base = g.get_data;
+  g.get_data = (v) => { const d = base(v); delete d.q; return d; };
+  gcReady = true; g.count(); gcWait.splice(0).forEach((e) => g.count(e));
+}
+function track(name, title) {
+  const e = { path: name, title: title || name, event: true };
+  try { if (gcReady) window.goatcounter.count(e); else if (gcWait.length < 20) gcWait.push(e); } catch (_) {}
+}
+</script>
+<script data-goatcounter="https://daisuk.goatcounter.com/count" async src="https://gc.zgo.at/count.js" onload="gcStart()"></script>
 </head>
 <body>
 
@@ -286,7 +302,7 @@ const TEXT = {
     intro: "我是呆苏克（Daisuk），我喜欢模拟经营类的游戏。这里发布了我在游戏过程中开发的小工具，或是图纸。欢迎大家使用。",
     videos: "我的游戏视频",
     home: "主页",
-    footer: "工具均为个人制作，免费使用。",
+    footer: "工具均为个人制作，免费使用。本站只统计匿名访问量和点击次数。",
     newTab: "在新窗口打开 ↗",
   },
   en: {
@@ -296,7 +312,7 @@ const TEXT = {
     intro: "I'm Daisuk, and I love simulation and management games. Here I share the small tools and build blueprints I made while playing. Feel free to use them!",
     videos: "My game videos",
     home: "Home",
-    footer: "All tools are made by me and free to use.",
+    footer: "All tools are made by me and free to use. This site only counts anonymous visits and clicks.",
     newTab: "Open in new window ↗",
   },
   fr: {
@@ -306,7 +322,7 @@ const TEXT = {
     intro: "Je suis Daisuk et j'adore les jeux de simulation et de gestion. Je partage ici les petits outils et les plans de construction que j'ai créés en jouant. Servez-vous librement !",
     videos: "Mes vidéos de jeu",
     home: "Accueil",
-    footer: "Tous les outils sont faits par moi et gratuits.",
+    footer: "Tous les outils sont faits par moi et gratuits. Ce site compte seulement les visites et les clics, de façon anonyme.",
     newTab: "Ouvrir dans une nouvelle fenêtre ↗",
   },
 };
@@ -424,7 +440,18 @@ function render() {
   route();
 }
 
-window.addEventListener("hashchange", () => { route(); if (narrow()) document.body.classList.add("collapsed"); });
+// 点击统计：从主页点开了哪个工具、视频按钮、在新窗口打开
+function trackTool(prefix, title) {
+  const [gid, tid] = decodeURIComponent(location.hash.slice(1)).split("/");
+  const g = GAMES.find(x => x.id === gid), t = g && g.tools.find(x => x.id === tid);
+  if (t) track(prefix + "-" + t.id, title + "：" + t.label.zh);
+}
+$("newTab").addEventListener("click", () => trackTool("newtab", "在新窗口打开"));
+$("main").addEventListener("click", e => {
+  const a = e.target.closest(".videos a");
+  if (a) track(a.href.includes("bilibili") ? "video-bilibili" : "video-youtube", a.href.includes("bilibili") ? "点击：哔哩哔哩" : "点击：YouTube");
+});
+window.addEventListener("hashchange", () => { trackTool("open", "主页点开"); route(); if (narrow()) document.body.classList.add("collapsed"); });
 render();
 </script>
 </body>

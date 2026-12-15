@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Daisukez665 的游戏小工具 | Game Tools</title>
-<meta name="description" content="Daisukez665 制作的游戏小工具合集：模拟人生4、Pokopia、One Hour One Life">
+<title>呆苏克的游戏小工具 | Daisuk's Game Tools</title>
+<meta name="description" content="呆苏克制作的游戏小工具合集：模拟人生4、Pokopia、One Hour One Life">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
 <style>
   :root {
@@ -52,7 +52,7 @@
   .menu-btn:hover { background: var(--hover); }
   .brand { font-weight: 700; letter-spacing: .3px; }
   .brand span { color: var(--accent); }
-  .newtab { margin-left: auto; font-size: .85rem; color: var(--accent); text-decoration: none; display: none; }
+  .newtab { font-size: .85rem; color: var(--accent); text-decoration: none; display: none; }
   .newtab.show { display: inline; }
 
   /* 侧边栏 */
@@ -97,6 +97,11 @@
     color: var(--ink); text-decoration: none; font-size: .92rem;
   }
   .btn:hover { border-color: var(--accent); }
+  .vid-label { align-self: center; color: var(--muted); font-size: .92rem; margin-right: 2px; }
+  .btn svg { width: 22px; height: 22px; display: block; }
+  .nav-icon img { width: 18px; height: 18px; border-radius: 4px; vertical-align: -3px; }
+  h1 .nav-icon img, h2 .nav-icon img { width: 1.2em; height: 1.2em; border-radius: 6px; vertical-align: -0.2em; }
+  h1 .nav-icon svg, h2 .nav-icon svg { width: 1em; height: 1em; vertical-align: -0.1em; }
   h2 { font-size: 1.1rem; margin: 32px 0 12px; }
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
@@ -110,8 +115,6 @@
   .card h3 { margin: 8px 0 0; font-size: 1.02rem; }
   .card .en { color: var(--muted); font-size: .84rem; margin: 0 0 6px; }
   .card p { margin: 0; font-size: .9rem; }
-  .card .repo { display: inline-block; margin-top: 10px; font-size: .84rem; color: var(--accent); text-decoration: none; }
-  .card .repo:hover { text-decoration: underline; }
 
   footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .84rem; }
   footer a { color: var(--muted); }
@@ -124,14 +127,21 @@
       display: block; position: fixed; inset: var(--topH) 0 0 0; z-index: 15; background: rgba(0,0,0,.3);
     }
   }
+  .lang { margin-left: auto; display: flex; gap: 2px; background: var(--hover); border-radius: 999px; padding: 3px; }
+  .lang button { border: none; background: transparent; color: var(--muted); font: inherit; font-size: .82rem; padding: 3px 10px; border-radius: 999px; cursor: pointer; }
+  .lang button.on { background: var(--card); color: var(--accent); font-weight: 600; box-shadow: 0 0 0 1px var(--line); }
+  .newtab { margin-left: 12px; }
 </style>
 </head>
 <body>
 
 <div class="topbar">
-  <button class="menu-btn" id="menuBtn" aria-label="显示或隐藏菜单">☰</button>
-  <div class="brand">🎮 <span>Daisukez665</span></div>
-  <a class="newtab" id="newTab" target="_blank" rel="noopener">在新窗口打开 ↗</a>
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+  <div class="brand" id="brand"></div>
+  <div class="lang" id="lang">
+    <button data-lang="zh">中</button><button data-lang="en">EN</button><button data-lang="fr">FR</button>
+  </div>
+  <a class="newtab" id="newTab" target="_blank" rel="noopener"></a>
 </div>
 
 <nav class="sidebar" id="sidebar"></nav>
@@ -141,84 +151,133 @@
 <script>
 /* ===== 在这里增删内容即可，菜单和页面会自动生成 ===== */
 
-// 视频频道：把 url 换成你的频道地址。url 留空的按钮不会显示。
+// 视频频道。url 留空的按钮不会显示。
 const VIDEOS = [
-  { name: "Bilibili", icon: "📺", url: "" },
-  { name: "YouTube",  icon: "▶️", url: "" },
+  { name: { zh: "哔哩哔哩", en: "Bilibili", fr: "Bilibili" }, color: "#00A1D6", url: "https://space.bilibili.com/5167982",
+    path: "M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373Z" },
+  { name: "YouTube", color: "#FF0000", url: "https://www.youtube.com/@daisuke8830",
+    path: "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z" },
 ];
 
 // 绿色菱形图标（用在模拟人生旁边）
 const GREEN_GEM = `<svg viewBox="0 0 16 16"><path d="M8 0 L13 8 L8 16 L3 8 Z" fill="#3cbf3c"/><path d="M8 0 L8 16 L3 8 Z" fill="#2a9a2a"/></svg>`;
 
+// 紫色软团（用在 Pokopia 旁边）
+const PURPLE_BLOB = `<svg viewBox="0 0 16 16"><path d="M2.2 13.6 C1 13.4 0.8 11.6 1.9 10.6 C1.3 8.6 2.4 6.8 3.9 6.6 C4.1 4.6 5.9 3.4 7.6 4.1 C9 2.6 11.4 3.1 11.9 5 C13.8 5.1 14.9 7.2 14 8.9 C15.4 9.9 15.3 12.4 13.8 13.4 C10 14.3 6 14.3 2.2 13.6 Z" fill="#a46bd6"/><path d="M4.2 7.4 C5 6.8 6 6.9 6.4 7.4" stroke="#caa3ee" stroke-width=".9" fill="none" stroke-linecap="round"/></svg>`;
+
+// 一小时人生小孩头像（图片已内嵌在文件里）
+const OHOL_HEAD = `<img src="data:image/png;base64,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" alt="">`;
+
+
 // 每个游戏一个标签。id 只用英文字母，会出现在网址里。
-// 每个工具：label 是侧边栏显示的短名，site 是工具网页，repo 是 GitHub 仓库。
+// 文字都分 zh（中文）、en（英文）、fr（法文）三份。
+// 每个工具：label 是侧边栏显示的短名，site 是工具网页。
 const GAMES = [
   {
     id: "sims4",
-    name: "Sims 4",
-    full: "模拟人生 4 · The Sims 4",
     icon: GREEN_GEM,
+    name: { zh: "模拟人生4", en: "The Sims 4", fr: "Les Sims 4" },
     tools: [
       {
         id: "npc",
-        label: "NPC",
         icon: "🏘️",
-        title: "初始 NPC 图鉴",
-        en: "Premade NPC Directory",
-        desc: "游戏初始存档里预设市民的资料目录。",
         site: "https://daisukez665.github.io/TheSims4-NPC/",
-        repo: "https://github.com/Daisukez665/TheSims4-NPC",
+        label: { zh: "NPC 图鉴", en: "NPC Directory", fr: "Annuaire des PNJ" },
+        title: { zh: "初始 NPC 图鉴", en: "Premade NPC Directory", fr: "Annuaire des PNJ prédéfinis" },
+        desc: {
+          zh: "游戏初始存档里预设市民的资料目录。",
+          en: "A directory of the premade Sims found in the game's starting save.",
+          fr: "Un répertoire des Sims prédéfinis de la sauvegarde de départ du jeu.",
+        },
       },
       {
         id: "familytree",
-        label: "Family Tree",
         icon: "🌳",
-        title: "家族树导出",
-        en: "Family Tree to GEDCOM",
-        desc: "读取存档中的全部市民，导出 .ged 家谱文件，可导入家谱软件查看。",
         site: "https://daisukez665.github.io/TheSims4-family-tree/",
-        repo: "https://github.com/Daisukez665/TheSims4-family-tree",
+        label: { zh: "家族树", en: "Family Tree", fr: "Arbre généalogique" },
+        title: { zh: "家族树导出", en: "Family Tree Export", fr: "Export d'arbre généalogique" },
+        desc: {
+          zh: "读取存档中的全部市民，导出 .ged 家谱文件，可导入家谱软件查看。",
+          en: "Reads every Sim in your save and exports a .ged family tree file you can open in genealogy software.",
+          fr: "Lit tous les Sims de votre sauvegarde et exporte un fichier .ged à ouvrir dans un logiciel de généalogie.",
+        },
       },
     ],
   },
   {
     id: "pokopia",
-    name: "Pokopia",
-    full: "Pokopia",
-    icon: "🌱",
+    icon: PURPLE_BLOB,
+    name: { zh: "Pokopia", en: "Pokopia", fr: "Pokopia" },
     tools: [
       {
         id: "applin",
-        label: "啃果虫苹果屋",
         icon: "🍎",
-        title: "啃果虫苹果屋 建造教程",
-        en: "Applin Apple House build guide",
-        desc: "按步骤搭建啃果虫苹果屋的网页教程。",
         site: "https://daisukez665.github.io/Applin-apple-house/",
-        repo: "https://github.com/Daisukez665/Applin-apple-house",
+        label: { zh: "啃果虫苹果屋", en: "Applin Apple House", fr: "Maison-pomme Verpom" },
+        title: { zh: "啃果虫苹果屋 建造教程", en: "Applin Apple House Build Guide", fr: "Guide de construction : maison-pomme Verpom" },
+        desc: {
+          zh: "按步骤搭建啃果虫苹果屋的网页教程。",
+          en: "A step by step web guide to building the Applin apple house.",
+          fr: "Un guide web étape par étape pour construire la maison-pomme Verpom.",
+        },
       },
       // 新图纸照上面的格式复制一段即可
     ],
   },
   {
     id: "ohol",
-    name: "OHOL",
-    full: "One Hour One Life · 一小时人生",
-    icon: "⏳",
+    icon: OHOL_HEAD,
+    name: { zh: "一小时人生", en: "One Hour One Life", fr: "One Hour One Life" },
     tools: [
       {
         id: "lifestats",
-        label: "一小时人生统计",
         icon: "📊",
-        title: "OHOL 人生统计",
-        en: "OHOL Life Stats",
-        desc: "读取 OHOLCurse 的人生记录，生成游戏时长和人生统计图表。",
         site: "https://daisukez665.github.io/OHOL-lifestats/",
-        repo: "https://github.com/Daisukez665/OHOL-lifestats",
+        label: { zh: "人生统计", en: "Life Stats", fr: "Statistiques de vies" },
+        title: { zh: "一小时人生 人生统计", en: "OHOL Life Stats", fr: "Statistiques de vies OHOL" },
+        desc: {
+          zh: "读取 OHOLCurse 的人生记录，生成游戏时长和人生统计图表。",
+          en: "Reads your life records from OHOLCurse and charts your play time and life stats.",
+          fr: "Lit vos vies sur OHOLCurse et en tire des graphiques de temps de jeu et de statistiques.",
+        },
       },
     ],
   },
 ];
+
+// 页面上的固定文字
+const TEXT = {
+  zh: {
+    htmlLang: "zh-CN",
+    brand: `<span>呆苏克</span>的游戏小工具`,
+    siteTitle: "呆苏克的游戏小工具",
+    intro: "我是呆苏克（Daisuk），我喜欢模拟经营类的游戏。这里发布了我在游戏过程中开发的小工具，或是图纸。欢迎大家使用。",
+    videos: "我的游戏视频",
+    home: "主页",
+    footer: "工具均为个人制作，免费使用。",
+    newTab: "在新窗口打开 ↗",
+  },
+  en: {
+    htmlLang: "en",
+    brand: `<span>Daisuk</span>'s Game Tools`,
+    siteTitle: "Daisuk's Game Tools",
+    intro: "I'm Daisuk, and I love simulation and management games. Here I share the small tools and build blueprints I made while playing. Feel free to use them!",
+    videos: "My game videos",
+    home: "Home",
+    footer: "All tools are made by me and free to use.",
+    newTab: "Open in new window ↗",
+  },
+  fr: {
+    htmlLang: "fr",
+    brand: `Les outils de jeu de <span>Daisuk</span>`,
+    siteTitle: "Les outils de jeu de Daisuk",
+    intro: "Je suis Daisuk et j'adore les jeux de simulation et de gestion. Je partage ici les petits outils et les plans de construction que j'ai créés en jouant. Servez-vous librement !",
+    videos: "Mes vidéos de jeu",
+    home: "Accueil",
+    footer: "Tous les outils sont faits par moi et gratuits.",
+    newTab: "Ouvrir dans une nouvelle fenêtre ↗",
+  },
+};
 
 /* ===== 以下为程序部分，一般不用改 ===== */
 
@@ -226,52 +285,69 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const $ = id => document.getElementById(id);
 const narrow = () => window.matchMedia("(max-width: 760px)").matches;
 
-// 侧边栏
-$("sidebar").innerHTML =
-  `<a class="nav-item" href="#home" data-key="home"><span class="nav-icon">🏠</span>主页</a>` +
-  GAMES.map(g => `
-    <a class="nav-item" href="#${g.id}" data-key="${g.id}"><span class="nav-icon">${g.icon}</span>${esc(g.name)}</a>
-    ${g.tools.map(t => `<a class="nav-sub" href="#${g.id}/${t.id}" data-key="${g.id}/${t.id}">${esc(t.label)}</a>`).join("")}
-  `).join("");
+// 语言：先看上次的选择，没有就按浏览器语言
+let lang;
+try { lang = localStorage.getItem("lang"); } catch (e) {}
+if (!TEXT[lang]) {
+  const nav = (navigator.language || "en").toLowerCase();
+  lang = nav.startsWith("zh") ? "zh" : nav.startsWith("fr") ? "fr" : "en";
+}
+const tr = o => (o && typeof o === "object") ? (o[lang] || o.en || o.zh) : o;
+const T = k => TEXT[lang][k];
+const iconHTML = i => `<span class="nav-icon">${i}</span>`;
+
+$("lang").onclick = e => {
+  const b = e.target.closest("button[data-lang]");
+  if (!b) return;
+  lang = b.dataset.lang;
+  try { localStorage.setItem("lang", lang); } catch (e) {}
+  render();
+};
 
 // 显示 / 隐藏
 if (narrow()) document.body.classList.add("collapsed");
 $("menuBtn").onclick = () => document.body.classList.toggle("collapsed");
 $("scrim").onclick = () => document.body.classList.add("collapsed");
 
+function sidebar() {
+  $("sidebar").innerHTML =
+    `<a class="nav-item" href="#home" data-key="home">${iconHTML("🏠")}${esc(T("home"))}</a>` +
+    GAMES.map(g => `
+      <a class="nav-item" href="#${g.id}" data-key="${g.id}">${iconHTML(g.icon)}${esc(tr(g.name))}</a>
+      ${g.tools.map(t => `<a class="nav-sub" href="#${g.id}/${t.id}" data-key="${g.id}/${t.id}">${esc(tr(t.label))}</a>`).join("")}
+    `).join("");
+}
+
 function card(g, t) {
   return `
     <a class="card" href="#${g.id}/${t.id}">
       <div class="icon">${t.icon}</div>
-      <h3>${esc(t.title)}</h3>
-      <p class="en">${esc(t.en)}</p>
-      <p>${esc(t.desc)}</p>
-      ${t.repo ? `<span class="repo" onclick="event.preventDefault();event.stopPropagation();window.open('${esc(t.repo)}','_blank')">GitHub ↗</span>` : ""}
+      <h3>${esc(tr(t.title))}</h3>
+      <p>${esc(tr(t.desc))}</p>
     </a>`;
 }
 
 function homePage() {
   const vids = VIDEOS.filter(v => v.url)
-    .map(v => `<a class="btn" href="${esc(v.url)}" target="_blank" rel="noopener">${v.icon} ${esc(v.name)}</a>`).join("");
+    .map(v => `<a class="btn" href="${esc(v.url)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="${v.color}" d="${v.path}"/></svg>${esc(tr(v.name))}</a>`).join("");
   return `<div class="page">
-    <h1>🎮 <span>Daisukez665</span> 的游戏小工具</h1>
-    <p class="lead">玩游戏时顺手做的小工具和教程，都放在这里。<br>Small tools and guides I made while playing.</p>
-    <div class="names">游戏内名字：<b>代速客</b> · <b>长尾电阻</b></div>
-    ${vids ? `<div class="videos">${vids}</div>` : ""}
-    ${GAMES.map(g => `<h2>${g.icon.startsWith("<") ? `<span class="nav-icon">${g.icon}</span>` : g.icon} ${esc(g.full)}</h2>
+    <h1>${T("brand")}</h1>
+    <p class="lead">${esc(T("intro"))}</p>
+    ${vids ? `<div class="videos"><span class="vid-label">${esc(T("videos"))}</span>${vids}</div>` : ""}
+    ${GAMES.map(g => `<h2>${iconHTML(g.icon)} ${esc(tr(g.name))}</h2>
       <div class="grid">${g.tools.map(t => card(g, t)).join("")}</div>`).join("")}
-    <footer>工具均为个人制作，免费使用。发现问题欢迎在对应仓库提 Issue。<br>
-      <a href="https://github.com/Daisukez665" target="_blank" rel="noopener">github.com/Daisukez665</a></footer>
+    <footer>${esc(T("footer"))}</footer>
   </div>`;
 }
 
 function gamePage(g) {
   return `<div class="page">
-    <h1>${g.icon.startsWith("<") ? `<span class="nav-icon">${g.icon}</span>` : g.icon} ${esc(g.full)}</h1>
+    <h1>${iconHTML(g.icon)} ${esc(tr(g.name))}</h1>
     <div class="grid" style="margin-top:20px">${g.tools.map(t => card(g, t)).join("")}</div>
   </div>`;
 }
 
+let shownFrame = null;
 function route() {
   const key = decodeURIComponent(location.hash.slice(1)) || "home";
   const [gid, tid] = key.split("/");
@@ -280,23 +356,35 @@ function route() {
   const main = $("main"), nt = $("newTab");
 
   if (t) {
-    main.innerHTML = `<iframe class="frame" src="${esc(t.site)}" title="${esc(t.title)}"></iframe>`;
+    if (shownFrame !== t.site) {
+      main.innerHTML = `<iframe class="frame" src="${esc(t.site)}" title="${esc(tr(t.title))}"></iframe>`;
+      shownFrame = t.site;
+    }
     nt.href = t.site; nt.classList.add("show");
-    document.title = `${t.title} | Daisukez665`;
+    document.title = `${tr(t.title)} | ${T("siteTitle")}`;
   } else {
+    shownFrame = null;
     main.innerHTML = g ? gamePage(g) : homePage();
     main.scrollTop = 0;
     nt.classList.remove("show");
-    document.title = g ? `${g.name} | Daisukez665` : "Daisukez665 的游戏小工具 | Game Tools";
+    document.title = g ? `${tr(g.name)} | ${T("siteTitle")}` : T("siteTitle");
   }
 
   const active = t ? `${gid}/${tid}` : (g ? gid : "home");
   document.querySelectorAll("[data-key]").forEach(a => a.classList.toggle("active", a.dataset.key === active));
-  if (narrow()) document.body.classList.add("collapsed");
 }
 
-window.addEventListener("hashchange", route);
-route();
+function render() {
+  document.documentElement.lang = T("htmlLang");
+  $("brand").innerHTML = T("brand");
+  $("newTab").textContent = T("newTab");
+  document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.lang === lang));
+  sidebar();
+  route();
+}
+
+window.addEventListener("hashchange", () => { route(); if (narrow()) document.body.classList.add("collapsed"); });
+render();
 </script>
 </body>
 </html>

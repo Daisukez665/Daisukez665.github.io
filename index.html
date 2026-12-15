@@ -8,12 +8,13 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
 <style>
   :root {
-    --bg: #fbf7ef;
-    --side: #f3ede1;
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --side: #ffffff;
     --card: #ffffff;
-    --ink: #2b2a28;
-    --muted: #76716a;
-    --line: #e2dacb;
+    --ink: #222222;
+    --muted: #6f6f6f;
+    --line: #e5e5e5;
     --accent: #d9622b;
     --hover: rgba(0,0,0,.05);
     --sideW: 230px;
@@ -21,14 +22,14 @@
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #1d1c1a;
-      --side: #24221f;
-      --card: #2a2825;
-      --ink: #eeeae3;
-      --muted: #a8a196;
-      --line: #3a3732;
+      --bg: #1e1e1e;
+      --side: #252525;
+      --card: #2b2b2b;
+      --ink: #ededed;
+      --muted: #ababab;
+      --line: #3d3d3d;
       --accent: #f08a4b;
-      --hover: rgba(255,255,255,.06);
+      --hover: rgba(255,255,255,.1);
     }
   }
   * { box-sizing: border-box; }
@@ -72,7 +73,7 @@
   .nav-item { padding: 8px 10px; font-weight: 600; margin-top: 6px; }
   .nav-sub { padding: 5px 10px 5px 36px; font-size: .92rem; color: var(--muted); }
   .nav-item:hover, .nav-sub:hover { background: var(--hover); }
-  .nav-item.active, .nav-sub.active { background: var(--card); color: var(--accent); box-shadow: 0 0 0 1px var(--line); }
+  .nav-item.active, .nav-sub.active { background: var(--hover); color: var(--accent); }
   .nav-icon { width: 20px; text-align: center; flex: none; }
   .nav-icon svg { width: 16px; height: 16px; vertical-align: -2px; }
 

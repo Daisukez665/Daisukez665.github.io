@@ -172,6 +172,8 @@ const OHOL_HEAD = `<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAA
 // 每个游戏一个标签。id 只用英文字母，会出现在网址里。
 // 文字都分 zh（中文）、en（英文）、fr（法文）三份。
 // 每个工具：label 是侧边栏显示的短名，site 是工具网页。
+// langKey 是工具网页记住语言用的名字，langs 是它支持的语言。没有的语言会用英文。
+// 不写这两项，工具网页就用它自己的语言。
 const GAMES = [
   {
     id: "sims4",
@@ -182,8 +184,8 @@ const GAMES = [
         id: "npc",
         icon: "🏘️",
         site: "https://daisukez665.github.io/TheSims4-NPC/",
-        label: { zh: "NPC 图鉴", en: "NPC Directory", fr: "Annuaire des PNJ" },
-        title: { zh: "初始 NPC 图鉴", en: "Premade NPC Directory", fr: "Annuaire des PNJ prédéfinis" },
+        label: { zh: "NPC图鉴", en: "NPC Directory", fr: "Annuaire des PNJ" },
+        title: { zh: "NPC图鉴", en: "NPC Directory", fr: "Annuaire des PNJ" },
         desc: {
           zh: "游戏初始存档里预设市民的资料目录。",
           en: "A directory of the premade Sims found in the game's starting save.",
@@ -191,15 +193,15 @@ const GAMES = [
         },
       },
       {
-        id: "familytree",
-        icon: "🌳",
-        site: "https://daisukez665.github.io/TheSims4-family-tree/",
-        label: { zh: "家族树", en: "Family Tree", fr: "Arbre généalogique" },
-        title: { zh: "家族树导出", en: "Family Tree Export", fr: "Export d'arbre généalogique" },
+        id: "savemanager",
+        icon: "💾",
+        site: "https://daisukez665.github.io/Sims4-family-tree/",
+        label: { zh: "存档管理器", en: "Save Manager", fr: "Gestionnaire de sauvegardes" },
+        title: { zh: "存档管理器", en: "Save Manager", fr: "Gestionnaire de sauvegardes" },
         desc: {
-          zh: "读取存档中的全部市民，导出 .ged 家谱文件，可导入家谱软件查看。",
-          en: "Reads every Sim in your save and exports a .ged family tree file you can open in genealogy software.",
-          fr: "Lit tous les Sims de votre sauvegarde et exporte un fichier .ged à ouvrir dans un logiciel de généalogie.",
+          zh: "读取存档，查看族谱、城镇、用地和家庭，并把族谱导出为 GEDCOM 家谱文件。",
+          en: "Reads your save to show family trees, towns, lots and households, and exports the family tree as a GEDCOM file.",
+          fr: "Lit votre sauvegarde pour afficher les arbres généalogiques, villes, terrains et foyers, et exporte l'arbre au format GEDCOM.",
         },
       },
     ],
@@ -212,13 +214,40 @@ const GAMES = [
       {
         id: "applin",
         icon: "🍎",
-        site: "https://daisukez665.github.io/Applin-apple-house/",
-        label: { zh: "啃果虫苹果屋", en: "Applin Apple House", fr: "Maison-pomme Verpom" },
-        title: { zh: "啃果虫苹果屋 建造教程", en: "Applin Apple House Build Guide", fr: "Guide de construction : maison-pomme Verpom" },
+        site: "https://daisukez665.github.io/Pokopia-Applin-apple-house/",
+        langKey: "applin_lang", langs: ["zh", "en"],
+        label: { zh: "苹果屋-啃果虫", en: "Applin Apple House", fr: "Maison-pomme Verpom" },
+        title: { zh: "苹果屋-啃果虫", en: "Applin Apple House", fr: "Maison-pomme Verpom" },
         desc: {
           zh: "按步骤搭建啃果虫苹果屋的网页教程。",
           en: "A step by step web guide to building the Applin apple house.",
           fr: "Un guide web étape par étape pour construire la maison-pomme Verpom.",
+        },
+      },
+      {
+        id: "pumpkin",
+        icon: "🎃",
+        site: "https://daisukez665.github.io/Pokopia-Pumpkin-house/",
+        langKey: "fest_lang", langs: ["zh", "en"],
+        label: { zh: "南瓜屋", en: "Pumpkin House", fr: "Maison citrouille" },
+        title: { zh: "南瓜屋", en: "Pumpkin House", fr: "Maison citrouille" },
+        desc: {
+          zh: "万圣节南瓜屋的逐层建造教程，带立体预览和材料统计。",
+          en: "A layer by layer guide to building a Halloween pumpkin house, with a 3D preview and block counts.",
+          fr: "Un guide couche par couche pour construire une maison citrouille d'Halloween, avec aperçu 3D et liste des blocs.",
+        },
+      },
+      {
+        id: "christmastree",
+        icon: "🎄",
+        site: "https://daisukez665.github.io/Pokopia-Christmas-tree-house/",
+        langKey: "fest_lang", langs: ["zh", "en"],
+        label: { zh: "圣诞树娃娃屋", en: "Christmas Tree Dollhouse", fr: "Sapin maison de poupée" },
+        title: { zh: "圣诞树娃娃屋", en: "Christmas Tree Dollhouse", fr: "Sapin maison de poupée" },
+        desc: {
+          zh: "三层楼圣诞树娃娃屋的逐层建造教程，带立体预览和材料统计。",
+          en: "A layer by layer guide to building a three storey Christmas tree dollhouse, with a 3D preview and block counts.",
+          fr: "Un guide couche par couche pour construire un sapin de Noël à trois étages, avec aperçu 3D et liste des blocs.",
         },
       },
       // 新图纸照上面的格式复制一段即可
@@ -233,12 +262,13 @@ const GAMES = [
         id: "lifestats",
         icon: "📊",
         site: "https://daisukez665.github.io/OHOL-lifestats/",
-        label: { zh: "人生统计", en: "Life Stats", fr: "Statistiques de vies" },
-        title: { zh: "一小时人生 人生统计", en: "OHOL Life Stats", fr: "Statistiques de vies OHOL" },
+        langKey: "ohol-lang", langs: ["zh", "en"],
+        label: { zh: "游戏时间统计工具", en: "Play Time Stats", fr: "Statistiques de temps de jeu" },
+        title: { zh: "游戏时间统计工具", en: "Play Time Stats", fr: "Statistiques de temps de jeu" },
         desc: {
-          zh: "读取 OHOLCurse 的人生记录，生成游戏时长和人生统计图表。",
-          en: "Reads your life records from OHOLCurse and charts your play time and life stats.",
-          fr: "Lit vos vies sur OHOLCurse et en tire des graphiques de temps de jeu et de statistiques.",
+          zh: "输入玩家名字，读取 OHOLCurse 的生命记录，生成游戏时长等统计图表。",
+          en: "Enter a player name to read their lives from OHOLCurse and chart play time and more.",
+          fr: "Entrez un nom de joueur pour lire ses vies sur OHOLCurse et afficher son temps de jeu en graphiques.",
         },
       },
     ],
@@ -347,6 +377,14 @@ function gamePage(g) {
   </div>`;
 }
 
+// 把主页的语言带进工具网页。工具没有这种语言时用英文。
+function toolURL(t) {
+  if (!t.langKey) return t.site;
+  const l = t.langs.includes(lang) ? lang : "en";
+  try { localStorage.setItem(t.langKey, l); } catch (e) {}
+  return t.site + "?lang=" + l;
+}
+
 let shownFrame = null;
 function route() {
   const key = decodeURIComponent(location.hash.slice(1)) || "home";
@@ -356,11 +394,12 @@ function route() {
   const main = $("main"), nt = $("newTab");
 
   if (t) {
-    if (shownFrame !== t.site) {
-      main.innerHTML = `<iframe class="frame" src="${esc(t.site)}" title="${esc(tr(t.title))}"></iframe>`;
-      shownFrame = t.site;
+    const url = toolURL(t);
+    if (shownFrame !== url) {
+      main.innerHTML = `<iframe class="frame" src="${esc(url)}" title="${esc(tr(t.title))}"></iframe>`;
+      shownFrame = url;
     }
-    nt.href = t.site; nt.classList.add("show");
+    nt.href = url; nt.classList.add("show");
     document.title = `${tr(t.title)} | ${T("siteTitle")}`;
   } else {
     shownFrame = null;

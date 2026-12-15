@@ -1,5 +1,9 @@
 # 呆苏克的游戏小工具 · Daisuk's Game Tools · Les outils de jeu de Daisuk
 
+[![Website](https://img.shields.io/website?url=https%3A%2F%2Fdaisukez665.github.io%2F&label=website)](https://daisukez665.github.io/)
+[![pages-build-deployment](https://github.com/Daisukez665/Daisukez665.github.io/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/Daisukez665/Daisukez665.github.io/actions/workflows/pages/pages-build-deployment)
+[![Last commit](https://img.shields.io/github/last-commit/Daisukez665/Daisukez665.github.io)](https://github.com/Daisukez665/Daisukez665.github.io/commits/main)
+
 🌐 https://daisukez665.github.io/
 
 **中文**

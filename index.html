@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daisukez665 的游戏小工具 | Game Tools</title>
+<meta name="description" content="Daisukez665 制作的游戏小工具合集：模拟人生4、Pokopia、One Hour One Life">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>">
+<style>
+  :root {
+    --bg: #fbf7ef;
+    --side: #f3ede1;
+    --card: #ffffff;
+    --ink: #2b2a28;
+    --muted: #76716a;
+    --line: #e2dacb;
+    --accent: #d9622b;
+    --hover: rgba(0,0,0,.05);
+    --sideW: 230px;
+    --topH: 52px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1d1c1a;
+      --side: #24221f;
+      --card: #2a2825;
+      --ink: #eeeae3;
+      --muted: #a8a196;
+      --line: #3a3732;
+      --accent: #f08a4b;
+      --hover: rgba(255,255,255,.06);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
+    line-height: 1.6;
+  }
+
+  /* 顶栏 */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--topH); z-index: 30;
+    display: flex; align-items: center; gap: 10px; padding: 0 12px;
+    background: var(--side); border-bottom: 1px solid var(--line);
+  }
+  .menu-btn {
+    width: 38px; height: 38px; border: none; border-radius: 8px;
+    background: transparent; color: var(--ink); font-size: 22px; cursor: pointer;
+  }
+  .menu-btn:hover { background: var(--hover); }
+  .brand { font-weight: 700; letter-spacing: .3px; }
+  .brand span { color: var(--accent); }
+  .newtab { margin-left: auto; font-size: .85rem; color: var(--accent); text-decoration: none; display: none; }
+  .newtab.show { display: inline; }
+
+  /* 侧边栏 */
+  .sidebar {
+    position: fixed; top: var(--topH); bottom: 0; left: 0; width: var(--sideW); z-index: 20;
+    background: var(--side); border-right: 1px solid var(--line);
+    overflow-y: auto; padding: 12px 8px 24px;
+    transition: transform .2s ease;
+  }
+  body.collapsed .sidebar { transform: translateX(-100%); }
+  .nav-item, .nav-sub {
+    display: flex; align-items: center; gap: 8px; width: 100%;
+    border: none; background: transparent; color: var(--ink);
+    text-align: left; font: inherit; cursor: pointer;
+    border-radius: 8px; text-decoration: none;
+  }
+  .nav-item { padding: 8px 10px; font-weight: 600; margin-top: 6px; }
+  .nav-sub { padding: 5px 10px 5px 36px; font-size: .92rem; color: var(--muted); }
+  .nav-item:hover, .nav-sub:hover { background: var(--hover); }
+  .nav-item.active, .nav-sub.active { background: var(--card); color: var(--accent); box-shadow: 0 0 0 1px var(--line); }
+  .nav-icon { width: 20px; text-align: center; flex: none; }
+  .nav-icon svg { width: 16px; height: 16px; vertical-align: -2px; }
+
+  /* 内容区 */
+  .main {
+    position: fixed; top: var(--topH); bottom: 0; right: 0; left: var(--sideW);
+    transition: left .2s ease; overflow-y: auto;
+  }
+  body.collapsed .main { left: 0; }
+  .page { max-width: 860px; margin: 0 auto; padding: 36px 24px 40px; }
+  .frame { width: 100%; height: 100%; border: none; display: block; background: var(--bg); }
+
+  .page h1 { margin: 0 0 6px; font-size: 1.8rem; }
+  .page h1 span { color: var(--accent); }
+  .lead { color: var(--muted); margin: 0; }
+  .names { margin-top: 10px; font-size: .92rem; color: var(--muted); }
+  .names b { color: var(--ink); font-weight: 600; }
+  .videos { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; padding: 7px 15px;
+    border-radius: 999px; border: 1px solid var(--line); background: var(--card);
+    color: var(--ink); text-decoration: none; font-size: .92rem;
+  }
+  .btn:hover { border-color: var(--accent); }
+  h2 { font-size: 1.1rem; margin: 32px 0 12px; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .card {
+    display: block; padding: 16px; cursor: pointer; text-decoration: none; color: inherit;
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    transition: border-color .15s, transform .15s;
+  }
+  .card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .card .icon { font-size: 1.5rem; line-height: 1; }
+  .card h3 { margin: 8px 0 0; font-size: 1.02rem; }
+  .card .en { color: var(--muted); font-size: .84rem; margin: 0 0 6px; }
+  .card p { margin: 0; font-size: .9rem; }
+  .card .repo { display: inline-block; margin-top: 10px; font-size: .84rem; color: var(--accent); text-decoration: none; }
+  .card .repo:hover { text-decoration: underline; }
+
+  footer { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: .84rem; }
+  footer a { color: var(--muted); }
+
+  /* 窄屏：侧边栏浮在内容上方，默认收起 */
+  .scrim { display: none; }
+  @media (max-width: 760px) {
+    .main { left: 0 !important; }
+    body:not(.collapsed) .scrim {
+      display: block; position: fixed; inset: var(--topH) 0 0 0; z-index: 15; background: rgba(0,0,0,.3);
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="显示或隐藏菜单">☰</button>
+  <div class="brand">🎮 <span>Daisukez665</span></div>
+  <a class="newtab" id="newTab" target="_blank" rel="noopener">在新窗口打开 ↗</a>
+</div>
+
+<nav class="sidebar" id="sidebar"></nav>
+<div class="scrim" id="scrim"></div>
+<main class="main" id="main"></main>
+
+<script>
+/* ===== 在这里增删内容即可，菜单和页面会自动生成 ===== */
+
+// 视频频道：把 url 换成你的频道地址。url 留空的按钮不会显示。
+const VIDEOS = [
+  { name: "Bilibili", icon: "📺", url: "" },
+  { name: "YouTube",  icon: "▶️", url: "" },
+];
+
+// 绿色菱形图标（用在模拟人生旁边）
+const GREEN_GEM = `<svg viewBox="0 0 16 16"><path d="M8 0 L13 8 L8 16 L3 8 Z" fill="#3cbf3c"/><path d="M8 0 L8 16 L3 8 Z" fill="#2a9a2a"/></svg>`;
+
+// 每个游戏一个标签。id 只用英文字母，会出现在网址里。
+// 每个工具：label 是侧边栏显示的短名，site 是工具网页，repo 是 GitHub 仓库。
+const GAMES = [
+  {
+    id: "sims4",
+    name: "Sims 4",
+    full: "模拟人生 4 · The Sims 4",
+    icon: GREEN_GEM,
+    tools: [
+      {
+        id: "npc",
+        label: "NPC",
+        icon: "🏘️",
+        title: "初始 NPC 图鉴",
+        en: "Premade NPC Directory",
+        desc: "游戏初始存档里预设市民的资料目录。",
+        site: "https://daisukez665.github.io/TheSims4-NPC/",
+        repo: "https://github.com/Daisukez665/TheSims4-NPC",
+      },
+      {
+        id: "familytree",
+        label: "Family Tree",
+        icon: "🌳",
+        title: "家族树导出",
+        en: "Family Tree to GEDCOM",
+        desc: "读取存档中的全部市民，导出 .ged 家谱文件，可导入家谱软件查看。",
+        site: "https://daisukez665.github.io/TheSims4-family-tree/",
+        repo: "https://github.com/Daisukez665/TheSims4-family-tree",
+      },
+    ],
+  },
+  {
+    id: "pokopia",
+    name: "Pokopia",
+    full: "Pokopia",
+    icon: "🌱",
+    tools: [
+      {
+        id: "applin",
+        label: "啃果虫苹果屋",
+        icon: "🍎",
+        title: "啃果虫苹果屋 建造教程",
+        en: "Applin Apple House build guide",
+        desc: "按步骤搭建啃果虫苹果屋的网页教程。",
+        site: "https://daisukez665.github.io/Applin-apple-house/",
+        repo: "https://github.com/Daisukez665/Applin-apple-house",
+      },
+      // 新图纸照上面的格式复制一段即可
+    ],
+  },
+  {
+    id: "ohol",
+    name: "OHOL",
+    full: "One Hour One Life · 一小时人生",
+    icon: "⏳",
+    tools: [
+      {
+        id: "lifestats",
+        label: "一小时人生统计",
+        icon: "📊",
+        title: "OHOL 人生统计",
+        en: "OHOL Life Stats",
+        desc: "读取 OHOLCurse 的人生记录，生成游戏时长和人生统计图表。",
+        site: "https://daisukez665.github.io/OHOL-lifestats/",
+        repo: "https://github.com/Daisukez665/OHOL-lifestats",
+      },
+    ],
+  },
+];
+
+/* ===== 以下为程序部分，一般不用改 ===== */
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = id => document.getElementById(id);
+const narrow = () => window.matchMedia("(max-width: 760px)").matches;
+
+// 侧边栏
+$("sidebar").innerHTML =
+  `<a class="nav-item" href="#home" data-key="home"><span class="nav-icon">🏠</span>主页</a>` +
+  GAMES.map(g => `
+    <a class="nav-item" href="#${g.id}" data-key="${g.id}"><span class="nav-icon">${g.icon}</span>${esc(g.name)}</a>
+    ${g.tools.map(t => `<a class="nav-sub" href="#${g.id}/${t.id}" data-key="${g.id}/${t.id}">${esc(t.label)}</a>`).join("")}
+  `).join("");
+
+// 显示 / 隐藏
+if (narrow()) document.body.classList.add("collapsed");
+$("menuBtn").onclick = () => document.body.classList.toggle("collapsed");
+$("scrim").onclick = () => document.body.classList.add("collapsed");
+
+function card(g, t) {
+  return `
+    <a class="card" href="#${g.id}/${t.id}">
+      <div class="icon">${t.icon}</div>
+      <h3>${esc(t.title)}</h3>
+      <p class="en">${esc(t.en)}</p>
+      <p>${esc(t.desc)}</p>
+      ${t.repo ? `<span class="repo" onclick="event.preventDefault();event.stopPropagation();window.open('${esc(t.repo)}','_blank')">GitHub ↗</span>` : ""}
+    </a>`;
+}
+
+function homePage() {
+  const vids = VIDEOS.filter(v => v.url)
+    .map(v => `<a class="btn" href="${esc(v.url)}" target="_blank" rel="noopener">${v.icon} ${esc(v.name)}</a>`).join("");
+  return `<div class="page">
+    <h1>🎮 <span>Daisukez665</span> 的游戏小工具</h1>
+    <p class="lead">玩游戏时顺手做的小工具和教程，都放在这里。<br>Small tools and guides I made while playing.</p>
+    <div class="names">游戏内名字：<b>代速客</b> · <b>长尾电阻</b></div>
+    ${vids ? `<div class="videos">${vids}</div>` : ""}
+    ${GAMES.map(g => `<h2>${g.icon.startsWith("<") ? `<span class="nav-icon">${g.icon}</span>` : g.icon} ${esc(g.full)}</h2>
+      <div class="grid">${g.tools.map(t => card(g, t)).join("")}</div>`).join("")}
+    <footer>工具均为个人制作，免费使用。发现问题欢迎在对应仓库提 Issue。<br>
+      <a href="https://github.com/Daisukez665" target="_blank" rel="noopener">github.com/Daisukez665</a></footer>
+  </div>`;
+}
+
+function gamePage(g) {
+  return `<div class="page">
+    <h1>${g.icon.startsWith("<") ? `<span class="nav-icon">${g.icon}</span>` : g.icon} ${esc(g.full)}</h1>
+    <div class="grid" style="margin-top:20px">${g.tools.map(t => card(g, t)).join("")}</div>
+  </div>`;
+}
+
+function route() {
+  const key = decodeURIComponent(location.hash.slice(1)) || "home";
+  const [gid, tid] = key.split("/");
+  const g = GAMES.find(x => x.id === gid);
+  const t = g && tid ? g.tools.find(x => x.id === tid) : null;
+  const main = $("main"), nt = $("newTab");
+
+  if (t) {
+    main.innerHTML = `<iframe class="frame" src="${esc(t.site)}" title="${esc(t.title)}"></iframe>`;
+    nt.href = t.site; nt.classList.add("show");
+    document.title = `${t.title} | Daisukez665`;
+  } else {
+    main.innerHTML = g ? gamePage(g) : homePage();
+    main.scrollTop = 0;
+    nt.classList.remove("show");
+    document.title = g ? `${g.name} | Daisukez665` : "Daisukez665 的游戏小工具 | Game Tools";
+  }
+
+  const active = t ? `${gid}/${tid}` : (g ? gid : "home");
+  document.querySelectorAll("[data-key]").forEach(a => a.classList.toggle("active", a.dataset.key === active));
+  if (narrow()) document.body.classList.add("collapsed");
+}
+
+window.addEventListener("hashchange", route);
+route();
+</script>
+</body>
+</html>

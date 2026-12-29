@@ -211,8 +211,8 @@ const GAMES = [
       },
       {
         id: "saveviewer",
-        icon: "🌳",
-        site: "https://daisukez665.github.io/Sims4-family-tree/",
+        icon: "💾",
+        site: "https://daisukez665.github.io/TheSims4-save-viewer/",
         langKey: "sims4save_lang", langs: ["zh", "en"],
         label: { zh: "存档查看器", en: "Save Viewer", fr: "Visionneuse de sauvegardes" },
         title: { zh: "存档查看器", en: "Save Viewer", fr: "Visionneuse de sauvegardes" },
@@ -224,7 +224,7 @@ const GAMES = [
       },
       {
         id: "legacy",
-        icon: "👑",
+        icon: "🌳",
         site: "https://daisukez665.github.io/Sims4-legacy-tree/",
         langKey: "sims4save_lang", langs: ["zh", "en"],
         label: { zh: "族谱管理器", en: "Legacy Tree Manager", fr: "Gestionnaire d'arbre de légende" },
@@ -347,9 +347,8 @@ const $ = id => document.getElementById(id);
 const narrow = () => window.matchMedia("(max-width: 760px)").matches;
 
 // 语言：先看上次的选择，没有就按浏览器语言
-let lang = new URLSearchParams(location.search).get("lang");
-if (!TEXT[lang]) { try { lang = localStorage.getItem("lang"); } catch (e) {} }
-
+let lang;
+try { lang = localStorage.getItem("lang"); } catch (e) {}
 if (!TEXT[lang]) {
   const nav = (navigator.language || "en").toLowerCase();
   lang = nav.startsWith("zh") ? "zh" : nav.startsWith("fr") ? "fr" : "en";
@@ -363,7 +362,6 @@ $("lang").onclick = e => {
   if (!b) return;
   lang = b.dataset.lang;
   try { localStorage.setItem("lang", lang); } catch (e) {}
-  history.replaceState(null, "", "?lang=" + lang + location.hash);
   render();
 };
 

@@ -347,8 +347,9 @@ const $ = id => document.getElementById(id);
 const narrow = () => window.matchMedia("(max-width: 760px)").matches;
 
 // 语言：先看上次的选择，没有就按浏览器语言
-let lang;
-try { lang = localStorage.getItem("lang"); } catch (e) {}
+let lang = new URLSearchParams(location.search).get("lang");
+if (!TEXT[lang]) { try { lang = localStorage.getItem("lang"); } catch (e) {} }
+
 if (!TEXT[lang]) {
   const nav = (navigator.language || "en").toLowerCase();
   lang = nav.startsWith("zh") ? "zh" : nav.startsWith("fr") ? "fr" : "en";
@@ -362,6 +363,7 @@ $("lang").onclick = e => {
   if (!b) return;
   lang = b.dataset.lang;
   try { localStorage.setItem("lang", lang); } catch (e) {}
+  history.replaceState(null, "", "?lang=" + lang + location.hash);
   render();
 };
 

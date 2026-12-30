@@ -193,6 +193,39 @@ const OHOL_HEAD = `<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAA
 // 不写这两项，工具网页就用它自己的语言。
 const GAMES = [
   {
+    id: "earlysleep",
+    icon: "🌙",
+    name: { zh: "早睡比赛", en: "EarlySleep", fr: "Défi dodo" },
+    tools: [
+      {
+        id: "earlysleep-apk",
+        icon: "📱",
+        site: "earlysleep.apk", // 安装包和本文件放在同一个仓库。出新版时用同名文件覆盖
+        download: "早睡比赛.apk", // 写了 download 的工具，点了直接下载，这里是保存时的文件名
+        label: { zh: "安卓 App 下载", en: "Android App", fr: "Application Android" },
+        title: { zh: "安卓 App 下载", en: "Download the Android App", fr: "Télécharger l'application Android" },
+        desc: {
+          zh: "1.1 版，需要安卓 10 及以上。可以自己建比赛，邀请朋友一起早睡。在微信里点不动时，请用手机浏览器打开本页。",
+          en: "Version 1.1, for Android 10 or later. Create your own contest and invite your friends to join.",
+          fr: "Version 1.1, pour Android 10 ou plus récent. Créez votre propre défi et invitez vos amis à participer.",
+        },
+      },
+      {
+        id: "earlysleep-web",
+        icon: "😴",
+        site: "https://earlysleep.cc.cd/",
+        newWindow: true, // 直接在新窗口打开，不嵌在主页里，这样登录状态能一直记住
+        label: { zh: "网页版", en: "Website", fr: "Site web" },
+        title: { zh: "网页版", en: "Website", fr: "Site web" },
+        desc: {
+          zh: "每晚记录入睡和起床时间，自动计分排名，还能拿称号和徽章。欢迎一起来早睡。",
+          en: "Compete to fall asleep first. Log your sleep to get scores, rankings, titles and badges. Everyone can join.",
+          fr: "Notez vos heures de coucher et de lever pour obtenir des points, un classement, des titres et des badges. Ouvert à tous.",
+        },
+      },
+    ],
+  },
+  {
     id: "sims4",
     icon: GREEN_GEM,
     name: { zh: "模拟人生4", en: "The Sims 4", fr: "Les Sims 4" },
@@ -304,26 +337,6 @@ const GAMES = [
       },
     ],
   },
-  {
-    id: "other",
-    icon: "🌙",
-    name: { zh: "其他", en: "More", fr: "Autres" },
-    tools: [
-      {
-        id: "earlysleep",
-        icon: "😴",
-        site: "https://earlysleep.cc.cd/",
-        newWindow: true, // 直接在新窗口打开，不嵌在主页里，这样登录状态能一直记住
-        label: { zh: "早睡比赛", en: "Early Sleep Contest", fr: "Défi dodo" },
-        title: { zh: "早睡比赛", en: "Early Sleep Contest", fr: "Défi dodo" },
-        desc: {
-          zh: "每晚记录入睡和起床时间，自动计分排名，还能拿称号和徽章。欢迎一起来早睡。",
-          en: "Log when you fall asleep and wake up, and get scores, rankings, titles and badges. Everyone can join.",
-          fr: "Notez vos heures de coucher et de lever pour obtenir des points, un classement, des titres et des badges. Ouvert à tous.",
-        },
-      },
-    ],
-  },
 ];
 
 // 页面上的固定文字
@@ -390,8 +403,10 @@ if (narrow()) document.body.classList.add("collapsed");
 $("menuBtn").onclick = () => document.body.classList.toggle("collapsed");
 $("scrim").onclick = () => document.body.classList.add("collapsed");
 
-// 写了 newWindow 的工具直接打开自己的网址，其他的在主页里打开
-const linkTo = (g, t) => t.newWindow
+// 写了 download 的工具点了直接下载，写了 newWindow 的直接打开自己的网址，其他的在主页里打开
+const linkTo = (g, t) => t.download
+  ? `href="${esc(t.site)}" download="${esc(t.download)}" data-out="${esc(t.id)}"`
+  : t.newWindow
   ? `href="${esc(t.site)}" target="_blank" rel="noopener" data-out="${esc(t.id)}"`
   : `href="#${g.id}/${t.id}"`;
 

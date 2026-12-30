@@ -142,9 +142,14 @@ function gcStart() {
   const g = window.goatcounter, base = g.get_data;
   g.get_data = (v) => { const d = base(v); delete d.q; return d; };
   gcReady = true; g.count(); gcWait.splice(0).forEach((e) => g.count(e));
+  track('hub-open', '游戏工具主页：打开页面');
 }
+const LANG_NAME = { zh: '中文', en: 'English', fr: 'Français' };
+function curLang() { try { return lang; } catch (_) { return 'zh'; } }
 function track(name, title) {
-  const e = { path: name, title: title || name, event: true };
+  // every event carries the page language the visitor is using, e.g. legacy-save-load/en
+  const l = curLang();
+  const e = { path: name + '/' + l, title: (title || name) + ' [' + (LANG_NAME[l] || l) + ']', event: true };
   try { if (gcReady) window.goatcounter.count(e); else if (gcWait.length < 20) gcWait.push(e); } catch (_) {}
 }
 </script>
@@ -304,26 +309,6 @@ const GAMES = [
       },
     ],
   },
-  {
-    id: "other",
-    icon: "🌙",
-    name: { zh: "其他", en: "More", fr: "Autres" },
-    tools: [
-      {
-        id: "earlysleep",
-        icon: "😴",
-        site: "https://earlysleep.cc.cd/",
-        newWindow: true, // 直接在新窗口打开，不嵌在主页里，这样登录状态能一直记住
-        label: { zh: "早睡比赛", en: "Early Sleep Contest", fr: "Concours de sommeil" },
-        title: { zh: "早睡比赛", en: "Early Sleep Contest", fr: "Concours de sommeil" },
-        desc: {
-          zh: "每晚记录入睡和起床时间，自动计分排名，还能拿称号和徽章。欢迎一起来早睡。",
-          en: "Log when you fall asleep and wake up, and get scores, rankings, titles and badges. Everyone can join. The page is in Chinese.",
-          fr: "Notez vos heures de coucher et de lever pour obtenir des points, un classement, des titres et des badges. Ouvert à tous. La page est en chinois.",
-        },
-      },
-    ],
-  },
 ];
 
 // 页面上的固定文字
@@ -382,6 +367,7 @@ $("lang").onclick = e => {
   if (!b) return;
   lang = b.dataset.lang;
   try { localStorage.setItem("lang", lang); } catch (e) {}
+  track('hub-lang', '游戏工具主页：切换语言');
   render();
 };
 
@@ -390,23 +376,18 @@ if (narrow()) document.body.classList.add("collapsed");
 $("menuBtn").onclick = () => document.body.classList.toggle("collapsed");
 $("scrim").onclick = () => document.body.classList.add("collapsed");
 
-// 写了 newWindow 的工具直接打开自己的网址，其他的在主页里打开
-const linkTo = (g, t) => t.newWindow
-  ? `href="${esc(t.site)}" target="_blank" rel="noopener" data-out="${esc(t.id)}"`
-  : `href="#${g.id}/${t.id}"`;
-
 function sidebar() {
   $("sidebar").innerHTML =
     `<a class="nav-item" href="#home" data-key="home">${iconHTML("🏠")}${esc(T("home"))}</a>` +
     GAMES.map(g => `
       <a class="nav-item" href="#${g.id}" data-key="${g.id}">${iconHTML(g.icon)}${esc(tr(g.name))}</a>
-      ${g.tools.map(t => `<a class="nav-sub" ${linkTo(g, t)} data-key="${g.id}/${t.id}">${esc(tr(t.label))}</a>`).join("")}
+      ${g.tools.map(t => `<a class="nav-sub" href="#${g.id}/${t.id}" data-key="${g.id}/${t.id}">${esc(tr(t.label))}</a>`).join("")}
     `).join("");
 }
 
 function card(g, t) {
   return `
-    <a class="card" ${linkTo(g, t)}>
+    <a class="card" href="#${g.id}/${t.id}">
       <div class="icon">${t.icon}</div>
       <h3>${esc(tr(t.title))}</h3>
       <p>${esc(tr(t.desc))}</p>
@@ -488,13 +469,6 @@ $("newTab").addEventListener("click", () => trackTool("newtab", "在新窗口打
 $("main").addEventListener("click", e => {
   const a = e.target.closest(".videos a");
   if (a) track(a.href.includes("bilibili") ? "video-bilibili" : "video-youtube", a.href.includes("bilibili") ? "点击：哔哩哔哩" : "点击：YouTube");
-});
-document.addEventListener("click", e => {
-  const a = e.target.closest("a[data-out]");
-  if (!a) return;
-  const t = GAMES.flatMap(g => g.tools).find(x => x.id === a.dataset.out);
-  track("open-" + t.id, "主页点开：" + t.label.zh);
-  if (narrow()) document.body.classList.add("collapsed");
 });
 window.addEventListener("hashchange", () => { trackTool("open", "主页点开"); route(); if (narrow()) document.body.classList.add("collapsed"); });
 render();
